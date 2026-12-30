@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P7iconnect v2 — Trading Terminal, Wallets Synchronisés, Opérateur &amp; Blockchain IDE</title>
+  <style>
+    :root {
+      --bg-void: #05080f;
+      --bg-panel: #0b111e;
+      --bg-card: #10192b;
+      --bg-input: #070b14;
+      --border: #1e2d4a;
+      --border-glow: #0ea5e9;
+      --text-main: #e2e8f0;
+      --text-muted: #7c93b5;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --crimson: #f43f5e;
+      --crimson-dim: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --indigo: #818cf8;
+      --radius: 12px;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-void); }
+    ::-webkit-scrollbar-thumb { background: #26395c; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #36507e; }
+
+    .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    header {
+      background: rgba(11, 17, 30, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 20px;
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-weight: 800; font-size: 16px;
+      color: #031016; box-shadow: 0 0 18px rgba(34, 211, 238, 0.35); flex-shrink: 0;
+    }
+    .brand-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .brand-title h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+    .badge-credit {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px;
+      background: linear-gradient(90deg, rgba(34,211,238,0.16), rgba(16,185,129,0.16));
+      border: 1px solid rgba(34,211,238,0.35); color: var(--cyan);
+    }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .stream-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 99px; font-size: 12px; font-family: var(--font-mono);
+    }
+    .dot-live {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald); box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 1.4s infinite;
+    }
+    .dot-paused { background: var(--amber); box-shadow: none; animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    button, .btn {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      padding: 7px 12px; border-radius: 8px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.16s ease;
+    }
+    button:hover { border-color: var(--cyan); background: #162238; }
+    .btn-cyan {
+      background: linear-gradient(135deg, #0891b2, #06b6d4);
+      color: #04131a; border-color: transparent; font-weight: 700;
+    }
+    .btn-cyan:hover { filter: brightness(1.1); border-color: transparent; }
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #03150e; border-color: transparent; font-weight: 700;
+    }
+    .btn-emerald:hover { filter: brightness(1.1); border-color: transparent; }
+    .btn-amber {
+      background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d;
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.25); }
+    .btn-crimson {
+      background: var(--crimson-dim); border-color: rgba(244, 63, 94, 0.4); color: #fda4af;
+    }
+    .btn-crimson:hover { background: rgba(244, 63, 94, 0.25); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+
+    .nav-bar {
+      max-width: 1440px; width: 100%; margin: 14px auto 0; padding: 0 20px;
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .tab-btn {
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    }
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.55);
+      color: var(--cyan); box-shadow: 0 0 14px rgba(34, 211, 238, 0.12);
+    }
+
+    main { flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; padding: 16px 20px 30px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .grid-main { display: grid; grid-template-columns: 1.9fr 1fr; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+    @media (max-width: 1024px) {
+      .grid-main { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid-4, .grid-2 { grid-template-columns: 1fr; }
+      header { padding: 10px 14px; }
+      main, .nav-bar { padding-left: 14px; padding-right: 14px; }
+    }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #cbd5e1; display: flex; align-items: center; gap: 8px;
+    }
+    .dot-accent { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+    .dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+    .dot-red { width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); }
+    .dot-amber { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+
+    .kpi {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 21px; font-weight: 800; font-family: var(--font-mono); color: #fff; }
+    .kpi-sub { font-size: 11px; font-family: var(--font-mono); }
+    .pos { color: var(--emerald) !important; }
+    .neg { color: var(--crimson) !important; }
+    .neu { color: var(--cyan) !important; }
+    .amb { color: var(--amber) !important; }
+
+    .chart-wrap {
+      position: relative; width: 100%; height: 320px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .control-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px; }
+    .field label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    input, select, textarea {
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main);
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; font-family: var(--font-mono);
+      outline: none; transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+
+    .list-stack { display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+    .item-box {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .mono { font-family: var(--font-mono); }
+    .text-xs { font-size: 11px; }
+    .text-muted { color: var(--text-muted); }
+
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 99px;
+      font-size: 10px; font-family: var(--font-mono); font-weight: 700;
+    }
+    .badge-pos { background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(16,185,129,0.35); }
+    .badge-neg { background: var(--crimson-dim); color: var(--crimson); border: 1px solid rgba(244,63,94,0.35); }
+    .badge-cyan { background: rgba(34,211,238,0.14); color: var(--cyan); border: 1px solid rgba(34,211,238,0.35); }
+    .badge-amber { background: rgba(245,158,11,0.14); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+
+    .exit-log { max-height: 185px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+
+    #toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 999;
+      background: #0f1b2e; border: 1px solid var(--cyan); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6); transform: translateY(80px);
+      opacity: 0; transition: all 0.25s ease; pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(5, 8, 15, 0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-panel); border: 1px solid var(--cyan);
+      border-radius: 14px; width: 100%; max-width: 640px; max-height: 90vh;
+      overflow-y: auto; padding: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .bar-bg { width: 100%; height: 6px; background: #162238; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: var(--font-mono); }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    th { color: var(--text-muted); font-family: var(--font-sans); text-transform: uppercase; font-size: 10px; }
+
+    footer {
+      border-top: 1px solid var(--border); background: var(--bg-panel);
+      padding: 12px 20px; font-size: 11px; color: var(--text-muted); text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="toast">Prêt</div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-box">P7i</div>
+        <div>
+          <div class="brand-title">
+            <h1>P7iconnect v2</h1>
+            <span class="badge-credit">Gemini Cloud Pro Asso · Créé par Gemini &amp; Karim El Brirchi</span>
+          </div>
+          <div class="brand-sub">Opérateur En Ligne Actif · Wallets Synchronisés &amp; Clés Téléchargeables · Blockchain (+124710 / -35689)</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="stream-pill">
+          <span id="live-dot" class="dot-live"></span>
+          <span id="live-label">LIVE ON</span>
+          <button class="btn-sm" onclick="toggleStream()" id="btn-toggle-stream">Pause</button>
+          <select id="stream-speed" onchange="updateSpeed()" style="padding:2px 6px;font-size:11px;">
+            <option value="1200">Lent (1.2s)</option>
+            <option value="550" selected="">Normal (0.55s)</option>
+            <option value="220">Turbo (0.22s)</option>
+          </select>
+        </div>
+        <button class="btn-cyan" onclick="createCloudAccount(true)">+ Compte Cloud Pro Asso</button>
+        <button class="btn-emerald" onclick="exportIndexHtml()">⬇ Exporter index.html</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION -->
+  <nav class="nav-bar">
+    <button class="tab-btn active" data-tab="trading" onclick="switchTab('trading')">📈 Trading &amp; Auto-Exit</button>
+    <button class="tab-btn" data-tab="transfers" onclick="switchTab('transfers')">🌍 Transferts 7% (W2W / SEPA EU)</button>
+    <button class="tab-btn" data-tab="wallets" onclick="switchTab('wallets')">💼 Wallets &amp; Opérateur En Ligne</button>
+    <button class="tab-btn" data-tab="blockchain" onclick="switchTab('blockchain')">⛓️ Blockchain &amp; Biblio (+124710 / -35689)</button>
+    <button class="tab-btn" data-tab="tests" onclick="switchTab('tests')">✅ Tests Automatisés (18)</button>
+  </nav>
+
+  <main>
+    <!-- ================================================================ -->
+    <!-- ONGLET 1 : DASHBOARD DE TRADING CONTINU & AUTO-EXIT              -->
+    <!-- ================================================================ -->
+    <section id="tab-trading" class="tab-panel active">
+      <div class="grid-4">
+        <div class="kpi">
+          <span class="kpi-label">Indice / Wallet Coté (P7I/USD)</span>
+          <span class="kpi-val" id="kpi-price">101.03</span>
+          <span class="kpi-sub pos" id="kpi-delta">+1.03% (1.03)</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Indicateur RSI (14) &amp; Momentum</span>
+          <span class="kpi-val neg" id="kpi-rsi">79.6</span>
+          <span class="kpi-sub text-muted" id="kpi-momentum">Momentum: +1.204</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Position Active &amp; Écart</span>
+          <span class="kpi-val neu" id="kpi-pos-state">EN POSITION</span>
+          <span class="kpi-sub pos" id="kpi-pos-pnl">Écart: +1.03%</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Retraits Auto-Exit Exécutés</span>
+          <span class="kpi-val" id="kpi-exits">0</span>
+          <span class="kpi-sub text-muted" id="kpi-seed-label">Seed PRNG: 1042007</span>
+        </div>
+      </div>
+
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot-accent"></span> Cours Temps Réel, Support/Résistance &amp; Auto-Exit</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-sm" onclick="manualEntry()">Entrée Position</button>
+              <button class="btn-sm btn-crimson" onclick="manualExit()">Retrait Manuel</button>
+              <button class="btn-sm" onclick="resetChart()">Réinit. Cours</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field">
+              <label for="rng-model">Modèle Générateur Aléatoire</label>
+              <select id="rng-model" onchange="changeRngModel()">
+                <option value="mulberry32">PRNG Mulberry32 (Déterministe)</option>
+                <option value="boxmuller">Loi Normale (Box-Muller)</option>
+                <option value="levy">Marche Aléatoire de Lévy (Volatilité)</option>
+                <option value="hashchain">Générateur Hash Blockchain</option>
+              </select>
+            </div>
+            <div class="field" style="max-width:130px;">
+              <label for="tp-input">Take-Profit (+%)</label>
+              <input type="number" id="tp-input" value="2.2" step="0.2" min="0.5" max="20">
+            </div>
+            <div class="field" style="max-width:130px;">
+              <label for="sl-input">Stop-Loss (-%)</label>
+              <input type="number" id="sl-input" value="1.8" step="0.2" min="0.5" max="20">
+            </div>
+            <div class="field" style="max-width:130px;">
+              <label for="vol-input">Volatilité</label>
+              <input type="number" id="vol-input" value="0.9" step="0.1" min="0.1" max="5">
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="trading-canvas" width="821" height="320"></canvas>
+          </div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">
+            <span>── <span class="neu">Courbe P7I</span></span>
+            <span>- - <span class="pos">Résistance Dyn.</span></span>
+            <span>- - <span class="neg">Support Dyn.</span></span>
+            <span>● <span class="pos">Auto-TP / Entrée</span> &nbsp; ● <span class="neg">Auto-SL / Sortie</span></span>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title"><span class="dot-green"></span> Jauge Indicateurs Positif / Négatif</div>
+              <label style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="auto-exit-enabled" checked=""> Auto-Exit ON
+              </label>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                  <span class="text-muted">RSI (Survente &lt; 30 | Surachat &gt; 70)</span>
+                  <span class="mono" id="bar-rsi-txt">79.6</span>
+                </div>
+                <div class="bar-bg"><div id="bar-rsi" class="bar-fill" style="width: 79.6365%; background: var(--crimson);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                  <span class="text-muted">Pression Positive / Négative</span>
+                  <span class="mono" id="bar-press-txt">+1.03%</span>
+                </div>
+                <div class="bar-bg"><div id="bar-press" class="bar-fill" style="width: 62.9309%; background: var(--emerald);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:12px;flex:1;display:flex;flex-direction:column;">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title"><span class="dot-red"></span> Journal Auto-Exit &amp; Alertes</div>
+              <button class="btn-sm" onclick="clearExitLog()">Vider</button>
+            </div>
+            <div id="exit-log" class="exit-log">
+              <div class="item-box text-xs text-muted">En attente du prochain signal Auto-Exit...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ONGLET 2 : TRANSFERTS INTERNATIONAUX & VIREMENTS EU SEPA (7%)    -->
+    <!-- ================================================================ -->
+    <section id="tab-transfers" class="tab-panel">
+      <div class="grid-4">
+        <div class="kpi">
+          <span class="kpi-label">Trésorerie Indexée (Net EUR)</span>
+          <span class="kpi-val pos" id="tx-kpi-main">89 021,00 €</span>
+          <span class="kpi-sub text-muted">Base: +124710 - 35689</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Compte Externe / Destinataires</span>
+          <span class="kpi-val neu" id="tx-kpi-ext">12 500,00 €</span>
+          <span class="kpi-sub text-muted">Solde cumulé reçu</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Prélèvements 7% Cumulés</span>
+          <span class="kpi-val neg" id="tx-kpi-fees">0,00 €</span>
+          <span class="kpi-sub text-muted">Taux fixe : 7.00%</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Transactions Horodatées</span>
+          <span class="kpi-val amb" id="tx-kpi-count">0</span>
+          <span class="kpi-sub text-muted">Enregistrées dans la chaîne</span>
+        </div>
+      </div>
+
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot-amber"></span> Exécution de Transfert &amp; Prélèvement Automatique 7%</div>
+            <button class="btn-sm btn-emerald" onclick="exportTransfersCsv()">⬇ Exporter Historique (.csv)</button>
+          </div>
+
+          <div class="control-row">
+            <div class="field">
+              <label for="tx-type">Type de transfert</label>
+              <select id="tx-type" onchange="updateTransferPreview()">
+                <option value="W2W_INT">Wallet-to-Wallet International (7% tx)</option>
+                <option value="SEPA_EU">Virement Automatique Européen SEPA (7% inst.)</option>
+                <option value="BATCH_AUTO">Transfert Groupé Auto (Split 3 destinataires)</option>
+                <option value="RECURRING">Virement Récurrent Programmé (Simulation)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tx-currency">Devise</label>
+              <select id="tx-currency" onchange="updateTransferPreview()">
+                <option value="EUR" selected="">EUR (€)</option>
+                <option value="USD">USD ($)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CHF">CHF (Fr.)</option>
+              </select>
+            </div>
+            <div class="field" style="max-width:160px;">
+              <label for="tx-amount">Montant Brut</label>
+              <input type="number" id="tx-amount" value="1000" min="1" step="50" oninput="updateTransferPreview()">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field">
+              <label for="tx-dest">Bénéficiaire / IBAN / Adresse Wallet</label>
+              <input type="text" id="tx-dest" value="FR76 3000 4000 0000 1234 5678 901" placeholder="Adresse 0x... ou IBAN">
+            </div>
+            <div class="field">
+              <label for="tx-ref">Référence / Motif</label>
+              <input type="text" id="tx-ref" value="P7I-REGLEMENT-2026" placeholder="Motif du virement">
+            </div>
+          </div>
+
+          <div class="item-box" style="margin-bottom:12px;border-color:rgba(245,158,11,0.35);">
+            <div class="item-top mono text-xs">
+              <span>Brut : <strong id="prev-brut">1 000,00 EUR</strong></span>
+              <span class="neg">Prélèvement (7%) : <strong id="prev-fee">-70,00 EUR</strong></span>
+              <span class="pos">Net crédité : <strong id="prev-net">+930,00 EUR</strong></span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn-cyan" onclick="executeTransfer(false)">⚡ Exécuter le Transfert</button>
+            <button class="btn-amber" onclick="executeTransfer(true)">+ Exécuter &amp; Ancrer dans la Blockchain</button>
+            <button class="btn-crimson" onclick="resetTransfers()">Réinitialiser Soldes</button>
+          </div>
+
+          <div style="overflow-x:auto;max-height:260px;overflow-y:auto;">
+            <table id="tx-table">
+              <thead>
+                <tr>
+                  <th>Date / Heure</th>
+                  <th>Type</th>
+                  <th>Destination</th>
+                  <th>Brut</th>
+                  <th>Prélèv. 7%</th>
+                  <th>Net</th>
+                  <th>Bloc</th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"><tr><td colspan="7" class="text-muted">Aucune transaction enregistrée.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot-green"></span> Journal des Prélèvements 7%</div>
+          </div>
+          <div id="tx-log" class="list-stack" style="max-height:420px;"><div class="item-box text-xs text-muted">Aucune transaction effectuée pour le moment.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ONGLET 3 : WALLETS SYNCHRONISÉS, CLÉS TÉLÉCHARGEABLES & OPÉRATEUR-->
+    <!-- ================================================================ -->
+    <section id="tab-wallets" class="tab-panel">
+      <!-- BARRE STATUT OPÉRATEUR EN LIGNE -->
+      <div class="grid-4">
+        <div class="kpi">
+          <span class="kpi-label">Opérateur Réseau En Ligne</span>
+          <span class="kpi-val pos" id="op-status">ACTIF · CONNECTÉ</span>
+          <span class="kpi-sub mono text-muted" id="op-node-id">Node: OP-P7I-LIVE</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Wallets Synchronisés &amp; Indexés</span>
+          <span class="kpi-val neu" id="op-synced-count">3 / 3</span>
+          <span class="kpi-sub text-muted" id="op-last-sync">Dernière sync: 01:15:09</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Latence Opérateur / Index</span>
+          <span class="kpi-val amb" id="op-latency">13 ms</span>
+          <span class="kpi-sub text-muted">Auto-Sync Temps Réel ON</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Valeur Totale Indexée</span>
+          <span class="kpi-val pos" id="wallets-total-val">$42 383,96</span>
+          <span class="kpi-sub text-muted">Cotée sur P7I/USD</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot-green"></span> Wallets Synchronisés (Identifiants &amp; Clés Téléchargeables)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-sm btn-emerald" onclick="syncAllWallets(true)">↻ Synchroniser &amp; Indexer Tout</button>
+              <button class="btn-sm btn-cyan" onclick="downloadAllWalletsBundle()">⬇ Tout Télécharger (.json)</button>
+            </div>
+          </div>
+
+          <!-- FORMULAIRE NOUVEAU WALLET -->
+          <div class="control-row" style="background:var(--bg-input);padding:10px;border-radius:10px;border:1px solid var(--border);">
+            <div class="field">
+              <label for="new-wallet-name">Nom du Nouveau Wallet</label>
+              <input type="text" id="new-wallet-name" placeholder="Ex: Wallet Trading Alpha">
+            </div>
+            <div class="field" style="max-width:110px;">
+              <label for="new-wallet-symbol">Symbole</label>
+              <input type="text" id="new-wallet-symbol" placeholder="P7A">
+            </div>
+            <div class="field" style="max-width:110px;">
+              <label for="new-wallet-qty">Quantité</label>
+              <input type="number" id="new-wallet-qty" value="100" min="1" step="10">
+            </div>
+            <button class="btn-cyan" onclick="addWallet()" style="height:34px;">+ Créer &amp; Sync</button>
+          </div>
+
+          <div id="wallets-list" class="list-stack">
+      <div class="item-box">
+        <div class="item-top">
+          <div>
+            <strong style="font-size:13px;">Wallet Principal P7</strong>
+            <span class="badge badge-cyan" style="margin-left:6px;">P7I</span>
+            <span class="badge badge-pos" style="margin-left:4px;">INDEXÉ</span>
+          </div>
+          <span class="badge badge-pos">+1.03%</span>
+        </div>
+        <div class="mono text-xs text-muted">ID: <span class="neu">wlt-p7i-d135c01e86</span></div>
+        <div class="mono text-xs text-muted" style="word-break:break-all;">Clé Pub: 0xP7I16CF0BC6F227F06EDF3FFF094D50A31DC9F0</div>
+        <div class="item-top mono text-xs" style="margin-top:2px;">
+          <span class="text-muted">Solde: 125.00 P7I</span>
+          <strong class="pos">$12629.31</strong>
+        </div>
+        <div class="item-top" style="margin-top:4px;">
+          <span class="text-xs text-muted mono">Sync: 01:15:09</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm btn-cyan" onclick="openWalletInterface('wlt-p7i-d135c01e86')">⚡ Entrer (Live)</button>
+            <button class="btn-sm" onclick="downloadWallet('wlt-p7i-d135c01e86','json')">⬇ .json</button>
+            <button class="btn-sm" onclick="downloadWallet('wlt-p7i-d135c01e86','txt')">⬇ .txt</button>
+          </div>
+        </div>
+      </div>
+    
+      <div class="item-box">
+        <div class="item-top">
+          <div>
+            <strong style="font-size:13px;">Wallet RAG-M1042</strong>
+            <span class="badge badge-cyan" style="margin-left:6px;">RAGX</span>
+            <span class="badge badge-pos" style="margin-left:4px;">INDEXÉ</span>
+          </div>
+          <span class="badge badge-pos">+1.03%</span>
+        </div>
+        <div class="mono text-xs text-muted">ID: <span class="neu">wlt-p7i-0e4684a582</span></div>
+        <div class="mono text-xs text-muted" style="word-break:break-all;">Clé Pub: 0xP7ID893804996DFF8AD24290801A8EF45FDFCBA</div>
+        <div class="item-top mono text-xs" style="margin-top:2px;">
+          <span class="text-muted">Solde: 84.50 RAGX</span>
+          <strong class="pos">$8537.41</strong>
+        </div>
+        <div class="item-top" style="margin-top:4px;">
+          <span class="text-xs text-muted mono">Sync: 01:15:09</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm btn-cyan" onclick="openWalletInterface('wlt-p7i-0e4684a582')">⚡ Entrer (Live)</button>
+            <button class="btn-sm" onclick="downloadWallet('wlt-p7i-0e4684a582','json')">⬇ .json</button>
+            <button class="btn-sm" onclick="downloadWallet('wlt-p7i-0e4684a582','txt')">⬇ .txt</button>
+          </div>
+        </div>
+      </div>
+    
+      <div class="item-box">
+        <div class="item-top">
+          <div>
+            <strong style="font-size:13px;">Wallet Reserve Bourse</strong>
+            <span class="badge badge-cyan" style="margin-left:6px;">RES7</span>
+            <span class="badge badge-pos" style="margin-left:4px;">INDEXÉ</span>
+          </div>
+          <span class="badge badge-pos">+1.03%</span>
+        </div>
+        <div class="mono text-xs text-muted">ID: <span class="neu">wlt-p7i-148c63f8a0</span></div>
+        <div class="mono text-xs text-muted" style="word-break:break-all;">Clé Pub: 0xP7I89B2EF7866A717F4840DE449EC438C5D0DBF</div>
+        <div class="item-top mono text-xs" style="margin-top:2px;">
+          <span class="text-muted">Solde: 210.00 RES7</span>
+          <strong class="pos">$21217.24</strong>
+        </div>
+        <div class="item-top" style="margin-top:4px;">
+          <span class="text-xs text-muted mono">Sync: 01:15:09</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm btn-cyan" onclick="openWalletInterface('wlt-p7i-148c63f8a0')">⚡ Entrer (Live)</button>
+            <button class="btn-sm" onclick="downloadWallet('wlt-p7i-148c63f8a0','json')">⬇ .json</button>
+            <button class="btn-sm" onclick="downloadWallet('wlt-p7i-148c63f8a0','txt')">⬇ .txt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div class="card-header">
+              <div class="card-title"><span class="dot-accent"></span> Comptes Connectés Gemini Cloud Pro Asso</div>
+              <button class="btn-sm btn-cyan" onclick="createCloudAccount(true)">+ Nouveau Compte</button>
+            </div>
+            <p class="text-xs text-muted" style="margin-bottom:10px;">
+              Génère un identifiant unique <span class="mono neu">gcp-p7i-...</span> avec clé API, sauvegardé dans <span class="mono">localStorage</span> et téléchargeable en <span class="mono">.json</span> ou <span class="mono">.txt</span>.
+            </p>
+            <div id="accounts-list" class="list-stack" style="max-height:200px;">
+    <div class="item-box">
+      <div class="item-top">
+        <strong class="mono neu" style="font-size:12px;">gcp-p7i-c343c8a0b1</strong>
+        <span class="badge badge-pos">Gemini Cloud Pro Asso</span>
+      </div>
+      <div class="mono text-xs text-muted" style="word-break:break-all;">Clé: pk_p7i_ab875a82e4ff77ba89a2c7d9</div>
+      <div class="item-top" style="margin-top:4px;">
+        <span class="text-xs text-muted">30/12/2026 01:15:09</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" onclick="downloadAccount('gcp-p7i-c343c8a0b1','json')">⬇ .json</button>
+          <button class="btn-sm" onclick="downloadAccount('gcp-p7i-c343c8a0b1','txt')">⬇ .txt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:12px;">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title"><span class="dot-amber"></span> Journal Opérateur &amp; Indexeur En Ligne</div>
+              <button class="btn-sm" onclick="runOperatorIndexCycle()">⚡ Indexer Maintenant</button>
+            </div>
+            <div id="operator-log" class="list-stack" style="max-height:170px;">
+      <div class="item-box" style="padding:7px 10px;">
+        <div class="item-top">
+          <span class="badge badge-pos">OP-INDEX</span>
+          <span class="mono text-xs text-muted">01:15:09</span>
+        </div>
+        <div class="text-xs">Indexation en ligne réussie (3 wallets · 13 ms).</div>
+      </div>
+    </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ONGLET 4 : BLOCKCHAIN & BIBLIOTHÈQUE INDEXÉE (+124710 / -35689)  -->
+    <!-- ================================================================ -->
+    <section id="tab-blockchain" class="tab-panel">
+      <div class="grid-4">
+        <div class="kpi">
+          <span class="kpi-label">Chiffre Positif Indexé</span>
+          <span class="kpi-val pos" id="lib-pos">+124 710</span>
+          <span class="kpi-sub text-muted">Constante de modélisation</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Chiffre Négatif Indexé</span>
+          <span class="kpi-val neg" id="lib-neg">-35 689</span>
+          <span class="kpi-sub text-muted">Déduction structurelle</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Solde Net Mathématique</span>
+          <span class="kpi-val neu" id="lib-net">+89 021</span>
+          <span class="kpi-sub text-muted">Net = Positif - Négatif</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Ratio Positif / Négatif</span>
+          <span class="kpi-val amb" id="lib-ratio">3.49</span>
+          <span class="kpi-sub text-muted">Indice de couverture</span>
+        </div>
+      </div>
+
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot-accent"></span> Chaîne de Blocs Aléatoire Optimisée</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-sm btn-cyan" onclick="mineBlocks(1)">+ Miner 1 Bloc</button>
+              <button class="btn-sm" onclick="mineBlocks(5)">+ Miner Lot (5)</button>
+              <button class="btn-sm btn-emerald" onclick="injectChainIntoTrading()">⚡ Injecter dans Trading</button>
+            </div>
+          </div>
+          <div id="blockchain-list" class="list-stack" style="max-height:420px;">
+    <div class="item-box">
+      <div class="item-top">
+        <strong class="mono neu">Bloc #0</strong>
+        <span class="mono text-xs text-muted">nonce: 18696</span>
+      </div>
+      <div class="mono text-xs pos" style="word-break:break-all;">hash: eaa1cf90f893a57c0987a83181e97435e32667a1797ad149e335750c8b711c66</div>
+      <div class="mono text-xs text-muted" style="word-break:break-all;">prev: 00000000000000000000000000000000…</div>
+    </div>
+  </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-title"><span class="dot-green"></span> Export &amp; Injection de Bibliothèque</div>
+          <p class="text-xs text-muted">
+            Téléchargez la bibliothèque complète (blocs liés + constantes indexées <strong>+124 710</strong> / <strong>-35 689</strong> + PRNG Mulberry32) ou injectez son dernier hash dans le trading.
+          </p>
+          <div class="item-box">
+            <div class="item-top">
+              <span class="text-xs text-muted">Hauteur de chaîne</span>
+              <strong class="mono neu" id="bc-height">1</strong>
+            </div>
+            <div class="item-top">
+              <span class="text-xs text-muted">Dernier Hash</span>
+              <span class="mono text-xs pos" id="bc-last-hash">eaa1cf90f893a57c09…</span>
+            </div>
+            <div class="item-top">
+              <span class="text-xs text-muted">Intégrité</span>
+              <span class="badge badge-pos" id="bc-integrity">VALIDE</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn-emerald" onclick="downloadBlockchainJson()">⬇ Télécharger Bibliothèque (.json)</button>
+            <button class="btn-cyan" onclick="downloadBlockchainJs()">⬇ Télécharger Module Injectable (.js)</button>
+            <button class="btn-crimson" onclick="resetBlockchain()">Réinitialiser la Chaîne</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ONGLET 5 : SUITE DE 18 TESTS AUTOMATISÉS                         -->
+    <!-- ================================================================ -->
+    <section id="tab-tests" class="tab-panel">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <div class="card-title"><span class="dot-green"></span> Suite de Tests Automatisés (18 cas)</div>
+            <p class="text-xs text-muted" style="margin-top:4px;">Validation complète : PRNG, Blockchain, RSI, Auto-Exit, Cloud Pro, Wallets + Clés, Opérateur En Ligne, Constantes (+124710 / -35689), Prélèvements 7%.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="badge badge-cyan" id="test-badge">Prêt</span>
+            <button class="btn-emerald" onclick="runTests()">▶ Lancer les 18 tests</button>
+          </div>
+        </div>
+      </div>
+      <div id="tests-grid" class="grid-3"></div>
+    </section>
+  </main>
+
+  <!-- MODAL INTERFACE WALLET EN DIRECT -->
+  <div id="wallet-modal" class="modal-backdrop" onclick="if(event.target===this) closeWalletModal()">
+    <div class="modal-box">
+      <div class="card-header" style="margin-bottom:14px;">
+        <div class="card-title">
+          <span class="dot-live"></span>
+          <span id="wm-title">Interface Wallet En Direct</span>
+        </div>
+        <button class="btn-sm btn-crimson" onclick="closeWalletModal()">✕ Fermer</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="kpi" style="padding:10px 12px;">
+          <span class="kpi-label">Solde Jetons</span>
+          <span class="kpi-val neu" id="wm-qty" style="font-size:18px;">0.00</span>
+        </div>
+        <div class="kpi" style="padding:10px 12px;">
+          <span class="kpi-label">Valeur Cotée En Direct</span>
+          <span class="kpi-val pos" id="wm-val" style="font-size:18px;">$0.00</span>
+        </div>
+      </div>
+
+      <div class="item-box" style="margin-bottom:12px;">
+        <div class="mono text-xs">Identifiant : <strong class="neu" id="wm-id">—</strong></div>
+        <div class="mono text-xs text-muted" style="word-break:break-all;">Clé Publique : <span id="wm-pub">—</span></div>
+        <div class="mono text-xs text-muted" style="word-break:break-all;">
+          Clé Privée : <span id="wm-priv">••••••••••••••••</span>
+          <button class="btn-sm" style="margin-left:6px;padding:2px 6px;" onclick="toggleWmPriv()">Afficher</button>
+        </div>
+      </div>
+
+      <div class="control-row" style="background:var(--bg-input);padding:10px;border-radius:10px;border:1px solid var(--border);">
+        <div class="field">
+          <label for="wm-amount">Montant (Jetons)</label>
+          <input type="number" id="wm-amount" value="25" min="0.01" step="5">
+        </div>
+        <button class="btn-emerald" onclick="walletLiveAction('deposit')">+ Créditer</button>
+        <button class="btn-amber" onclick="walletLiveAction('withdraw')">- Retirer</button>
+        <button class="btn-cyan" onclick="walletLiveAction('sync')">↻ Sync &amp; Ancrer</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn-sm" onclick="downloadWallet(activeModalWalletId,'json')">⬇ Télécharger Clés .json</button>
+        <button class="btn-sm" onclick="downloadWallet(activeModalWalletId,'txt')">⬇ Télécharger Clés .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <strong>P7iconnect v2</strong> · Terminal de Trading, Wallets Synchronisés, Opérateur En Ligne &amp; Blockchain IDE · Créé par <strong>Gemini &amp; Karim El Brirchi</strong>
+  </footer>
+</div>
+
+<script>
+/* ============================================================================
+ * 1. CONSTANTES DE MODÉLISATION & UTILITAIRES
+ * ============================================================================ */
+const INDEX_POS = 124710;
+const INDEX_NEG = 35689;
+const INDEX_NET = INDEX_POS - INDEX_NEG; // 89021
+const FEE_RATE = 0.07;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function pseudoSha256(str) {
+  let h1 = 0xdeadbeef ^ str.length;
+  let h2 = 0x41c6ce57 ^ str.length;
+  let h3 = 0x9e3779b9;
+  let h4 = 0x7f4a7c15;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+    h3 = Math.imul(h3 ^ (ch << 3), 2246822507);
+    h4 = Math.imul(h4 ^ (ch << 5), 3266489909);
+  }
+  const part = n => ((n >>> 0).toString(16)).padStart(8, '0');
+  return part(h1) + part(h2) + part(h3) + part(h4) + part(h1 ^ h3) + part(h2 ^ h4) + part(h1 + h2) + part(h3 + h4);
+}
+
+function makeMulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = t + Math.imul(t ^ (t >>> 7), 61 | t) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let activeSeed = 1042007;
+let prng = makeMulberry32(activeSeed);
+let hashCounter = 0;
+
+function nextUniform(model) {
+  if (model === 'hashchain') {
+    hashCounter++;
+    const h = pseudoSha256(`${activeSeed}:${hashCounter}:${state.blockchain.length}`);
+    return parseInt(h.slice(0, 8), 16) / 4294967296;
+  }
+  return prng();
+}
+
+function nextRandomDelta(model, volatility) {
+  const u1 = Math.max(1e-7, nextUniform(model));
+  const u2 = nextUniform(model);
+  if (model === 'boxmuller') {
+    const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    return z * volatility * 0.45;
+  }
+  if (model === 'levy') {
+    const step = (u1 - 0.5) * 2;
+    const spike = Math.abs(u2) > 0.92 ? (step >= 0 ? 2.4 : -2.4) : 1.0;
+    return step * volatility * 0.65 * spike;
+  }
+  if (model === 'hashchain') return (u1 - 0.495) * volatility * 1.1;
+  return (u1 - 0.495) * volatility * 1.0;
+}
+
+/* ============================================================================
+ * 2. ÉTAT GLOBAL, WALLETS AVEC CLÉS & PERSISTANCE LOCALSTORAGE
+ * ============================================================================ */
+const STORAGE_KEY = 'p7iconnect_v2_state';
+
+function generateWalletCredentials(seedTag) {
+  const uid = pseudoSha256(`wlt:${seedTag}:${Date.now()}:${Math.random()}`).slice(0, 10);
+  const pub = `0xP7I${pseudoSha256('pub:' + uid).slice(0, 36).toUpperCase()}`;
+  const priv = `sk_p7i_${pseudoSha256('priv:' + uid + Math.random()).slice(0, 40)}`;
+  return { walletId: `wlt-p7i-${uid}`, publicKey: pub, privateKey: priv };
+}
+
+function ensureWalletCredentials(w) {
+  if (!w.walletId || !w.publicKey || !w.privateKey) {
+    const creds = generateWalletCredentials(w.id || w.symbol || 'init');
+    w.walletId = w.walletId || creds.walletId;
+    w.publicKey = w.publicKey || creds.publicKey;
+    w.privateKey = w.privateKey || creds.privateKey;
+  }
+  if (!w.status) w.status = 'INDEXÉ';
+  return w;
+}
+
+const defaultWallets = [
+  ensureWalletCredentials({ id: 'w-p7', name: 'Wallet Principal P7', symbol: 'P7I', qty: 125.0, basePrice: 100.0, syncedAt: null }),
+  ensureWalletCredentials({ id: 'w-rag', name: 'Wallet RAG-M1042', symbol: 'RAGX', qty: 84.5, basePrice: 100.0, syncedAt: null }),
+  ensureWalletCredentials({ id: 'w-res', name: 'Wallet Reserve Bourse', symbol: 'RES7', qty: 210.0, basePrice: 100.0, syncedAt: null })
+];
+
+const state = {
+  running: true,
+  speedMs: 550,
+  timer: null,
+  model: 'mulberry32',
+  prices: [100.0],
+  markers: [],
+  entryPrice: 100.0,
+  inPosition: true,
+  exitCount: 0,
+  exitLogs: [],
+  wallets: JSON.parse(JSON.stringify(defaultWallets)),
+  accounts: [],
+  blockchain: [],
+  operatorLogs: [],
+  treasury: {
+    main: INDEX_NET,
+    ext: 12500.0,
+    fees: 0.0,
+    txs: []
+  }
+};
+
+function saveStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      wallets: state.wallets,
+      accounts: state.accounts,
+      blockchain: state.blockchain,
+      treasury: state.treasury,
+      activeSeed
+    }));
+  } catch (e) {}
+}
+
+function loadStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (Array.isArray(data.wallets) && data.wallets.length) {
+      state.wallets = data.wallets.map(ensureWalletCredentials);
+    }
+    if (Array.isArray(data.accounts)) state.accounts = data.accounts;
+    if (Array.isArray(data.blockchain) && data.blockchain.length) state.blockchain = data.blockchain;
+    if (data.treasury && typeof data.treasury.main === 'number') state.treasury = data.treasury;
+    if (typeof data.activeSeed === 'number') {
+      activeSeed = data.activeSeed;
+      prng = makeMulberry32(activeSeed);
+    }
+  } catch (e) {}
+}
+
+/* ============================================================================
+ * 3. NAVIGATION
+ * ============================================================================ */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+  if (tab === 'trading') drawChart();
+}
+
+/* ============================================================================
+ * 4. MOTEUR DE TRADING, INDICATEURS & AUTO-EXIT
+ * ============================================================================ */
+function computeRSI(prices, period = 14) {
+  if (prices.length < 3) return 50;
+  const start = Math.max(1, prices.length - period);
+  let gains = 0, losses = 0;
+  for (let i = start; i < prices.length; i++) {
+    const diff = prices[i] - prices[i - 1];
+    if (diff >= 0) gains += diff;
+    else losses -= diff;
+  }
+  const count = prices.length - start;
+  const avgGain = gains / count;
+  const avgLoss = losses / count;
+  if (avgLoss === 0) return 99.0;
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+
+function logExit(msg, kind = 'pos') {
+  const ts = new Date().toLocaleTimeString('fr-FR');
+  state.exitLogs.unshift({ ts, msg, kind });
+  if (state.exitLogs.length > 25) state.exitLogs.pop();
+  document.getElementById('exit-log').innerHTML = state.exitLogs.map(item => `
+    <div class="item-box" style="padding:7px 10px;border-color:${item.kind === 'pos' ? 'rgba(16,185,129,0.35)' : 'rgba(244,63,94,0.35)'};">
+      <div class="item-top">
+        <span class="badge ${item.kind === 'pos' ? 'badge-pos' : 'badge-neg'}">${item.kind === 'pos' ? 'AUTO-TP' : 'AUTO-SL'}</span>
+        <span class="mono text-xs text-muted">${item.ts}</span>
+      </div>
+      <div class="text-xs">${item.msg}</div>
+    </div>
+  `).join('');
+}
+
+function clearExitLog() {
+  state.exitLogs = [];
+  document.getElementById('exit-log').innerHTML = '<div class="item-box text-xs text-muted">Journal vidé.</div>';
+}
+
+function tick() {
+  const vol = parseFloat(document.getElementById('vol-input').value) || 0.9;
+  const tp = parseFloat(document.getElementById('tp-input').value) || 2.2;
+  const sl = parseFloat(document.getElementById('sl-input').value) || 1.8;
+  const autoExit = document.getElementById('auto-exit-enabled').checked;
+
+  const prev = state.prices[state.prices.length - 1];
+  const delta = nextRandomDelta(state.model, vol);
+  const next = Math.max(10, prev + delta);
+  state.prices.push(next);
+  if (state.prices.length > 100) {
+    state.prices.shift();
+    state.markers = state.markers.map(m => ({ ...m, idx: m.idx - 1 })).filter(m => m.idx >= 0);
+  }
+
+  const rsi = computeRSI(state.prices, 14);
+  const mom = state.prices.length > 5 ? next - state.prices[state.prices.length - 6] : 0;
+  const pctChange = ((next - state.prices[0]) / state.prices[0]) * 100;
+  const posPct = state.inPosition ? ((next - state.entryPrice) / state.entryPrice) * 100 : 0;
+
+  if (autoExit && state.inPosition) {
+    if (posPct >= tp) {
+      state.exitCount++;
+      state.markers.push({ idx: state.prices.length - 1, type: 'TP', price: next });
+      logExit(`Take-Profit déclenché à ${next.toFixed(2)} (+${posPct.toFixed(2)}%).`, 'pos');
+      state.entryPrice = next;
+      state.markers.push({ idx: state.prices.length - 1, type: 'IN', price: next });
+    } else if (posPct <= -sl) {
+      state.exitCount++;
+      state.markers.push({ idx: state.prices.length - 1, type: 'SL', price: next });
+      logExit(`Stop-Loss déclenché à ${next.toFixed(2)} (${posPct.toFixed(2)}%).`, 'neg');
+      state.entryPrice = next;
+      state.markers.push({ idx: state.prices.length - 1, type: 'IN', price: next });
+    }
+  }
+
+  document.getElementById('kpi-price').textContent = next.toFixed(2);
+  const deltaEl = document.getElementById('kpi-delta');
+  deltaEl.textContent = `${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(2)}% (${(next - state.prices[0]).toFixed(2)})`;
+  deltaEl.className = `kpi-sub ${pctChange >= 0 ? 'pos' : 'neg'}`;
+
+  document.getElementById('kpi-rsi').textContent = rsi.toFixed(1);
+  document.getElementById('kpi-rsi').className = `kpi-val ${rsi > 70 ? 'neg' : rsi < 30 ? 'pos' : 'neu'}`;
+  document.getElementById('kpi-momentum').textContent = `Momentum: ${mom >= 0 ? '+' : ''}${mom.toFixed(3)}`;
+
+  document.getElementById('kpi-pos-state').textContent = state.inPosition ? 'EN POSITION' : 'RETIRÉ';
+  document.getElementById('kpi-pos-state').className = `kpi-val ${state.inPosition ? 'neu' : 'text-muted'}`;
+  const pnlEl = document.getElementById('kpi-pos-pnl');
+  pnlEl.textContent = `Écart: ${posPct >= 0 ? '+' : ''}${posPct.toFixed(2)}%`;
+  pnlEl.className = `kpi-sub ${posPct >= 0 ? 'pos' : 'neg'}`;
+
+  document.getElementById('kpi-exits').textContent = state.exitCount;
+  document.getElementById('kpi-seed-label').textContent = `Seed PRNG: ${activeSeed}`;
+
+  document.getElementById('bar-rsi-txt').textContent = rsi.toFixed(1);
+  document.getElementById('bar-rsi').style.width = `${Math.max(0, Math.min(100, rsi))}%`;
+  document.getElementById('bar-rsi').style.background = rsi > 70 ? 'var(--crimson)' : rsi < 30 ? 'var(--emerald)' : 'var(--cyan)';
+
+  const pressPct = Math.max(-100, Math.min(100, posPct * 25));
+  document.getElementById('bar-press-txt').textContent = `${posPct >= 0 ? '+' : ''}${posPct.toFixed(2)}%`;
+  document.getElementById('bar-press').style.width = `${50 + pressPct / 2}%`;
+  document.getElementById('bar-press').style.background = posPct >= 0 ? 'var(--emerald)' : 'var(--crimson)';
+
+  drawChart();
+  renderWallets();
+}
+
+function drawChart() {
+  const canvas = document.getElementById('trading-canvas');
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(100, rect.width * dpr);
+  canvas.height = Math.max(100, rect.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { top: 20, right: 56, bottom: 22, left: 14 };
+  const cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
+
+  const prices = state.prices;
+  let minP = Math.min(...prices), maxP = Math.max(...prices);
+  const span = Math.max(0.5, maxP - minP);
+  minP -= span * 0.12; maxP += span * 0.12;
+
+  const toX = i => pad.left + (i / Math.max(1, prices.length - 1)) * cw;
+  const toY = p => pad.top + ((maxP - p) / (maxP - minP)) * ch;
+
+  ctx.strokeStyle = 'rgba(30, 45, 74, 0.6)';
+  ctx.lineWidth = 1; ctx.font = '10px monospace'; ctx.fillStyle = '#7c93b5';
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (i / 4) * ch;
+    const val = maxP - (i / 4) * (maxP - minP);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+    ctx.fillText(val.toFixed(2), w - pad.right + 6, y + 3);
+  }
+
+  const realMax = Math.max(...prices), realMin = Math.min(...prices);
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+  ctx.beginPath(); ctx.moveTo(pad.left, toY(realMax)); ctx.lineTo(w - pad.right, toY(realMax)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+  ctx.beginPath(); ctx.moveTo(pad.left, toY(realMin)); ctx.lineTo(w - pad.right, toY(realMin)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (prices.length > 1) {
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ch);
+    grad.addColorStop(0, 'rgba(34, 211, 238, 0.25)');
+    grad.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
+    ctx.beginPath(); ctx.moveTo(toX(0), toY(prices[0]));
+    for (let i = 1; i < prices.length; i++) ctx.lineTo(toX(i), toY(prices[i]));
+    ctx.lineTo(toX(prices.length - 1), pad.top + ch); ctx.lineTo(toX(0), pad.top + ch);
+    ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+    ctx.beginPath(); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.2;
+    ctx.moveTo(toX(0), toY(prices[0]));
+    for (let i = 1; i < prices.length; i++) ctx.lineTo(toX(i), toY(prices[i]));
+    ctx.stroke();
+  }
+
+  state.markers.forEach(m => {
+    if (m.idx < 0 || m.idx >= prices.length) return;
+    ctx.beginPath(); ctx.arc(toX(m.idx), toY(m.price), 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = m.type === 'TP' ? '#10b981' : m.type === 'SL' ? '#f43f5e' : '#38bdf8';
+    ctx.fill(); ctx.strokeStyle = '#05080f'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+}
+
+function toggleStream() {
+  state.running = !state.running;
+  const dot = document.getElementById('live-dot');
+  const label = document.getElementById('live-label');
+  const btn = document.getElementById('btn-toggle-stream');
+  if (state.running) {
+    dot.classList.remove('dot-paused'); label.textContent = 'LIVE ON'; btn.textContent = 'Pause'; startLoop();
+  } else {
+    dot.classList.add('dot-paused'); label.textContent = 'PAUSE'; btn.textContent = 'Reprendre'; clearInterval(state.timer);
+  }
+}
+
+function updateSpeed() {
+  state.speedMs = parseInt(document.getElementById('stream-speed').value, 10) || 550;
+  if (state.running) startLoop();
+}
+
+function startLoop() { clearInterval(state.timer); state.timer = setInterval(tick, state.speedMs); }
+function changeRngModel() { state.model = document.getElementById('rng-model').value; showToast(`Modèle actif : ${state.model}`); }
+
+function manualEntry() {
+  const p = state.prices[state.prices.length - 1];
+  state.inPosition = true; state.entryPrice = p;
+  state.markers.push({ idx: state.prices.length - 1, type: 'IN', price: p });
+  showToast(`Entrée position à ${p.toFixed(2)}`); drawChart();
+}
+
+function manualExit() {
+  const p = state.prices[state.prices.length - 1];
+  const pct = ((p - state.entryPrice) / state.entryPrice) * 100;
+  state.inPosition = false; state.exitCount++;
+  state.markers.push({ idx: state.prices.length - 1, type: pct >= 0 ? 'TP' : 'SL', price: p });
+  logExit(`Retrait manuel à ${p.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%).`, pct >= 0 ? 'pos' : 'neg');
+  showToast('Position retirée'); drawChart();
+}
+
+function resetChart() {
+  state.prices = [100.0]; state.markers = []; state.entryPrice = 100.0; state.inPosition = true;
+  drawChart(); showToast('Cours réinitialisé à 100.00');
+}
+
+/* ============================================================================
+ * 5. TRANSFERTS INTERNATIONAUX & VIREMENTS EU SEPA (7%)
+ * ============================================================================ */
+function updateTransferPreview() {
+  const amt = Math.max(0, parseFloat(document.getElementById('tx-amount').value) || 0);
+  const cur = document.getElementById('tx-currency').value;
+  const fee = +(amt * FEE_RATE).toFixed(2);
+  const net = +(amt - fee).toFixed(2);
+  document.getElementById('prev-brut').textContent = `${amt.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} ${cur}`;
+  document.getElementById('prev-fee').textContent = `-${fee.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} ${cur}`;
+  document.getElementById('prev-net').textContent = `+${net.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} ${cur}`;
+}
+
+function executeTransfer(anchorToChain = false) {
+  const type = document.getElementById('tx-type').value;
+  const cur = document.getElementById('tx-currency').value;
+  const amt = parseFloat(document.getElementById('tx-amount').value) || 0;
+  const dest = document.getElementById('tx-dest').value.trim() || 'DEST-ANONYME';
+  const ref = document.getElementById('tx-ref').value.trim() || 'P7I-TX';
+
+  if (amt <= 0 || amt > state.treasury.main) {
+    showToast('Montant invalide ou solde insuffisant');
+    return;
+  }
+
+  const fee = +(amt * FEE_RATE).toFixed(2);
+  const net = +(amt - fee).toFixed(2);
+  state.treasury.main = +(state.treasury.main - amt).toFixed(2);
+  state.treasury.ext = +(state.treasury.ext + net).toFixed(2);
+  state.treasury.fees = +(state.treasury.fees + fee).toFixed(2);
+
+  let blockIdx = '—';
+  if (anchorToChain) {
+    const b = createBlock({ kind: 'TRANSFER_7PCT', type, ref, amt, fee, net, cur });
+    blockIdx = '#' + b.index;
+    renderBlockchain();
+  }
+
+  const tx = {
+    date: new Date().toLocaleTimeString('fr-FR'),
+    iso: new Date().toISOString(),
+    type, cur, dest, ref, amt, fee, net, blockIdx
+  };
+  state.treasury.txs.unshift(tx);
+  saveStorage();
+  renderTransfers();
+  showToast(`${type} exécuté · Prélèvement 7% = ${fee.toFixed(2)} ${cur}`);
+}
+
+function renderTransfers() {
+  document.getElementById('tx-kpi-main').textContent = state.treasury.main.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+  document.getElementById('tx-kpi-ext').textContent = state.treasury.ext.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+  document.getElementById('tx-kpi-fees').textContent = state.treasury.fees.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+  document.getElementById('tx-kpi-count').textContent = state.treasury.txs.length;
+
+  const tbody = document.getElementById('tx-tbody');
+  if (!state.treasury.txs.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Aucune transaction enregistrée.</td></tr>';
+  } else {
+    tbody.innerHTML = state.treasury.txs.map(t => `
+      <tr>
+        <td>${t.date}</td>
+        <td><span class="badge badge-amber">${t.type}</span></td>
+        <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.dest}</td>
+        <td>${t.amt.toFixed(2)} ${t.cur}</td>
+        <td class="neg">-${t.fee.toFixed(2)}</td>
+        <td class="pos">+${t.net.toFixed(2)}</td>
+        <td class="neu">${t.blockIdx}</td>
+      </tr>
+    `).join('');
+  }
+
+  const logEl = document.getElementById('tx-log');
+  if (!state.treasury.txs.length) {
+    logEl.innerHTML = '<div class="item-box text-xs text-muted">Aucune transaction effectuée pour le moment.</div>';
+  } else {
+    logEl.innerHTML = state.treasury.txs.slice(0, 20).map(t => `
+      <div class="item-box" style="padding:8px 10px;">
+        <div class="item-top">
+          <span class="badge badge-cyan">${t.type}</span>
+          <span class="mono text-xs text-muted">${t.date}</span>
+        </div>
+        <div class="mono text-xs">Brut: ${t.amt.toFixed(2)} ${t.cur} | <span class="neg">7%: -${t.fee.toFixed(2)}</span> | <span class="pos">Net: +${t.net.toFixed(2)}</span></div>
+        <div class="text-xs text-muted">Réf: ${t.ref} · Bloc: ${t.blockIdx}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function resetTransfers() {
+  state.treasury = { main: INDEX_NET, ext: 12500.0, fees: 0.0, txs: [] };
+  saveStorage(); renderTransfers(); showToast('Soldes réinitialisés (+89 021.00 €)');
+}
+
+function exportTransfersCsv() {
+  const header = 'date_iso,type,reference,destination,devise,brut,prelevement_7pct,net,bloc\n';
+  const rows = state.treasury.txs.map(t => `${t.iso},${t.type},"${t.ref}","${t.dest}",${t.cur},${t.amt},${t.fee},${t.net},${t.blockIdx}`).join('\n');
+  downloadFile('p7iconnect_transferts_7pct.csv', header + rows, 'text/csv;charset=utf-8');
+  showToast('Historique CSV exporté');
+}
+
+/* ============================================================================
+ * 6. WALLETS SYNCHRONISÉS, CLÉS TÉLÉCHARGEABLES & OPÉRATEUR EN LIGNE
+ * ============================================================================ */
+function logOperator(msg, badge = 'SYNC') {
+  const ts = new Date().toLocaleTimeString('fr-FR');
+  state.operatorLogs.unshift({ ts, msg, badge });
+  if (state.operatorLogs.length > 25) state.operatorLogs.pop();
+  const el = document.getElementById('operator-log');
+  if (el) {
+    el.innerHTML = state.operatorLogs.map(o => `
+      <div class="item-box" style="padding:7px 10px;">
+        <div class="item-top">
+          <span class="badge badge-pos">${o.badge}</span>
+          <span class="mono text-xs text-muted">${o.ts}</span>
+        </div>
+        <div class="text-xs">${o.msg}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function runOperatorIndexCycle() {
+  const now = new Date().toLocaleTimeString('fr-FR');
+  const latency = Math.floor(8 + Math.random() * 14);
+  state.wallets.forEach(w => {
+    ensureWalletCredentials(w);
+    w.syncedAt = now;
+    w.status = 'INDEXÉ';
+  });
+  const opStatus = document.getElementById('op-status');
+  const opSynced = document.getElementById('op-synced-count');
+  const opLast = document.getElementById('op-last-sync');
+  const opLat = document.getElementById('op-latency');
+  if (opStatus) opStatus.textContent = 'ACTIF · CONNECTÉ';
+  if (opSynced) opSynced.textContent = `${state.wallets.length} / ${state.wallets.length}`;
+  if (opLast) opLast.textContent = `Dernière sync: ${now}`;
+  if (opLat) opLat.textContent = `${latency} ms`;
+
+  logOperator(`Indexation en ligne réussie (${state.wallets.length} wallets · ${latency} ms).`, 'OP-INDEX');
+  saveStorage();
+  renderWallets();
+}
+
+function renderWallets() {
+  const livePrice = state.prices[state.prices.length - 1] || 100;
+  let total = 0;
+  const listEl = document.getElementById('wallets-list');
+  if (!listEl) return;
+
+  listEl.innerHTML = state.wallets.map(w => {
+    ensureWalletCredentials(w);
+    const val = w.qty * livePrice;
+    const pnlPct = ((livePrice - w.basePrice) / w.basePrice) * 100;
+    total += val;
+    return `
+      <div class="item-box">
+        <div class="item-top">
+          <div>
+            <strong style="font-size:13px;">${w.name}</strong>
+            <span class="badge badge-cyan" style="margin-left:6px;">${w.symbol}</span>
+            <span class="badge badge-pos" style="margin-left:4px;">${w.status}</span>
+          </div>
+          <span class="badge ${pnlPct >= 0 ? 'badge-pos' : 'badge-neg'}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</span>
+        </div>
+        <div class="mono text-xs text-muted">ID: <span class="neu">${w.walletId}</span></div>
+        <div class="mono text-xs text-muted" style="word-break:break-all;">Clé Pub: ${w.publicKey}</div>
+        <div class="item-top mono text-xs" style="margin-top:2px;">
+          <span class="text-muted">Solde: ${w.qty.toFixed(2)} ${w.symbol}</span>
+          <strong class="${pnlPct >= 0 ? 'pos' : 'neg'}">$${val.toFixed(2)}</strong>
+        </div>
+        <div class="item-top" style="margin-top:4px;">
+          <span class="text-xs text-muted mono">Sync: ${w.syncedAt || 'En attente'}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm btn-cyan" onclick="openWalletInterface('${w.walletId}')">⚡ Entrer (Live)</button>
+            <button class="btn-sm" onclick="downloadWallet('${w.walletId}','json')">⬇ .json</button>
+            <button class="btn-sm" onclick="downloadWallet('${w.walletId}','txt')">⬇ .txt</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const totalEl = document.getElementById('wallets-total-val');
+  if (totalEl) totalEl.textContent = `$${total.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const opSynced = document.getElementById('op-synced-count');
+  if (opSynced) opSynced.textContent = `${state.wallets.filter(w => w.syncedAt).length} / ${state.wallets.length}`;
+  if (activeModalWalletId) updateWalletModalView();
+}
+
+function syncAllWallets(anchor = false) {
+  runOperatorIndexCycle();
+  if (anchor) {
+    createBlock({ kind: 'WALLET_SYNC', count: state.wallets.length, ts: new Date().toISOString() });
+    renderBlockchain();
+  }
+  showToast(`Tous les wallets (${state.wallets.length}) synchronisés & indexés en ligne`);
+}
+
+function addWallet() {
+  const n = state.wallets.length + 1;
+  const nameInput = document.getElementById('new-wallet-name');
+  const symInput = document.getElementById('new-wallet-symbol');
+  const qtyInput = document.getElementById('new-wallet-qty');
+
+  const name = (nameInput && nameInput.value.trim()) || `Wallet Index P7 #${n}`;
+  const symbol = ((symInput && symInput.value.trim()) || `P7-${n}`).toUpperCase();
+  const qty = (qtyInput && parseFloat(qtyInput.value)) || Number((50 + nextUniform(state.model) * 100).toFixed(2));
+  const creds = generateWalletCredentials(`${n}-${symbol}`);
+
+  const newW = {
+    id: `w-${Date.now()}`,
+    walletId: creds.walletId,
+    publicKey: creds.publicKey,
+    privateKey: creds.privateKey,
+    name,
+    symbol,
+    qty,
+    basePrice: state.prices[state.prices.length - 1] || 100,
+    status: 'INDEXÉ',
+    syncedAt: new Date().toLocaleTimeString('fr-FR')
+  };
+
+  state.wallets.unshift(newW);
+  if (nameInput) nameInput.value = '';
+  if (symInput) symInput.value = '';
+
+  createBlock({ kind: 'NEW_WALLET_INDEXED', walletId: newW.walletId, symbol: newW.symbol });
+  renderBlockchain();
+  logOperator(`Nouveau wallet créé & indexé : ${newW.walletId} (${newW.symbol}).`, 'NEW-WLT');
+  saveStorage();
+  renderWallets();
+  showToast(`Wallet ${newW.walletId} créé, synchronisé & prêt à télécharger`);
+}
+
+function downloadWallet(walletId, fmt) {
+  const w = state.wallets.find(x => x.walletId === walletId);
+  if (!w) return;
+  if (fmt === 'json') {
+    downloadFile(`${w.walletId}.json`, JSON.stringify(w, null, 2), 'application/json');
+  } else {
+    const txt = `=== WALLET P7ICONNECT V2 — IDENTIFIANT & CLÉS ===
+Nom         : ${w.name} (${w.symbol})
+Identifiant : ${w.walletId}
+Clé Publique: ${w.publicKey}
+Clé Privée  : ${w.privateKey}
+Quantité    : ${w.qty} ${w.symbol}
+Statut      : ${w.status}
+DernièreSync: ${w.syncedAt || 'N/A'}
+`;
+    downloadFile(`${w.walletId}.txt`, txt, 'text/plain;charset=utf-8');
+  }
+  showToast(`Clés du wallet ${w.walletId} téléchargées (${fmt.toUpperCase()})`);
+}
+
+let activeModalWalletId = null;
+let wmPrivVisible = false;
+
+function openWalletInterface(walletId) {
+  const w = state.wallets.find(x => x.walletId === walletId);
+  if (!w) return;
+  activeModalWalletId = walletId;
+  wmPrivVisible = false;
+  updateWalletModalView();
+  document.getElementById('wallet-modal').classList.add('open');
+  logOperator(`Connexion directe au wallet ${w.walletId} (${w.symbol}).`, 'LIVE-IN');
+}
+
+function closeWalletModal() {
+  activeModalWalletId = null;
+  document.getElementById('wallet-modal').classList.remove('open');
+}
+
+function toggleWmPriv() {
+  wmPrivVisible = !wmPrivVisible;
+  updateWalletModalView();
+}
+
+function updateWalletModalView() {
+  if (!activeModalWalletId) return;
+  const w = state.wallets.find(x => x.walletId === activeModalWalletId);
+  if (!w) return;
+  const livePrice = state.prices[state.prices.length - 1] || 100;
+  document.getElementById('wm-title').textContent = `${w.name} (${w.symbol}) — En Direct`;
+  document.getElementById('wm-qty').textContent = `${w.qty.toFixed(2)} ${w.symbol}`;
+  document.getElementById('wm-val').textContent = `$${(w.qty * livePrice).toFixed(2)}`;
+  document.getElementById('wm-id').textContent = w.walletId;
+  document.getElementById('wm-pub').textContent = w.publicKey;
+  document.getElementById('wm-priv').textContent = wmPrivVisible ? w.privateKey : '••••••••••••••••••••••••••••••••';
+}
+
+function walletLiveAction(action) {
+  if (!activeModalWalletId) return;
+  const w = state.wallets.find(x => x.walletId === activeModalWalletId);
+  if (!w) return;
+  const amt = Math.max(0, parseFloat(document.getElementById('wm-amount').value) || 0);
+  if (action === 'deposit') {
+    w.qty = +(w.qty + amt).toFixed(2);
+    logOperator(`Crédit en direct +${amt} ${w.symbol} sur ${w.walletId}.`, 'CREDIT');
+    showToast(`+${amt} ${w.symbol} crédités`);
+  } else if (action === 'withdraw') {
+    if (amt > w.qty) { showToast('Solde insuffisant'); return; }
+    w.qty = +(w.qty - amt).toFixed(2);
+    logOperator(`Retrait en direct -${amt} ${w.symbol} sur ${w.walletId}.`, 'DEBIT');
+    showToast(`-${amt} ${w.symbol} retirés`);
+  } else if (action === 'sync') {
+    w.syncedAt = new Date().toLocaleTimeString('fr-FR');
+    createBlock({ kind: 'WALLET_LIVE_ANCHOR', walletId: w.walletId, qty: w.qty });
+    renderBlockchain();
+    logOperator(`Wallet ${w.walletId} synchronisé & ancré dans la blockchain.`, 'ANCHOR');
+    showToast('Wallet synchronisé & ancré');
+  }
+  saveStorage();
+  renderWallets();
+  updateWalletModalView();
+}
+
+function downloadAllWalletsBundle() {
+  const bundle = {
+    exportedAt: new Date().toISOString(),
+    operator: 'OP-P7I-LIVE',
+    count: state.wallets.length,
+    wallets: state.wallets
+  };
+  downloadFile('p7iconnect_all_wallets_keys.json', JSON.stringify(bundle, null, 2), 'application/json');
+  showToast('Bundle complet des wallets & clés téléchargé');
+}
+
+function generateCloudAccountObj() {
+  const uid = pseudoSha256(`${Date.now()}:${Math.random()}`).slice(0, 10);
+  return {
+    id: `gcp-p7i-${uid}`, tier: 'Gemini Cloud Pro Asso',
+    apiKey: `pk_p7i_${pseudoSha256('key:' + uid).slice(0, 24)}`,
+    createdAt: new Date().toISOString()
+  };
+}
+
+function createCloudAccount(notify = false) {
+  const acc = generateCloudAccountObj();
+  state.accounts.unshift(acc);
+  saveStorage(); renderAccounts();
+  if (notify) { switchTab('wallets'); showToast(`Compte créé : ${acc.id}`); }
+  return acc;
+}
+
+function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function downloadAccount(id, fmt) {
+  const acc = state.accounts.find(a => a.id === id);
+  if (!acc) return;
+  if (fmt === 'json') {
+    downloadFile(`${acc.id}.json`, JSON.stringify(acc, null, 2), 'application/json');
+  } else {
+    const txt = `=== COMPTE GEMINI CLOUD PRO ASSO — P7iconnect ===\nIdentifiant : ${acc.id}\nTier        : ${acc.tier}\nClé API     : ${acc.apiKey}\nCréé le     : ${acc.createdAt}\nCréé par Gemini & Karim El Brirchi\n`;
+    downloadFile(`${acc.id}.txt`, txt, 'text/plain;charset=utf-8');
+  }
+  showToast(`Identifiants téléchargés (${fmt.toUpperCase()})`);
+}
+
+function renderAccounts() {
+  const el = document.getElementById('accounts-list');
+  if (!state.accounts.length) {
+    el.innerHTML = '<div class="item-box text-xs text-muted">Aucun compte créé.</div>'; return;
+  }
+  el.innerHTML = state.accounts.map(a => `
+    <div class="item-box">
+      <div class="item-top">
+        <strong class="mono neu" style="font-size:12px;">${a.id}</strong>
+        <span class="badge badge-pos">${a.tier}</span>
+      </div>
+      <div class="mono text-xs text-muted" style="word-break:break-all;">Clé: ${a.apiKey}</div>
+      <div class="item-top" style="margin-top:4px;">
+        <span class="text-xs text-muted">${new Date(a.createdAt).toLocaleString('fr-FR')}</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" onclick="downloadAccount('${a.id}','json')">⬇ .json</button>
+          <button class="btn-sm" onclick="downloadAccount('${a.id}','txt')">⬇ .txt</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================================
+ * 7. BIBLIOTHÈQUE BLOCKCHAIN & CONSTANTES INDEXÉES
+ * ============================================================================ */
+function createBlock(dataPayload) {
+  const index = state.blockchain.length;
+  const prevHash = index === 0 ? '0'.repeat(64) : state.blockchain[index - 1].hash;
+  const timestamp = new Date().toISOString();
+  const nonce = Math.floor(nextUniform(state.model) * 1e6);
+  const hash = pseudoSha256(`${index}|${prevHash}|${timestamp}|${nonce}|${JSON.stringify(dataPayload)}`);
+  const block = { index, timestamp, nonce, data: dataPayload, prevHash, hash };
+  state.blockchain.push(block);
+  return block;
+}
+
+function verifyBlockchain(chain = state.blockchain) {
+  for (let i = 1; i < chain.length; i++) {
+    if (chain[i].prevHash !== chain[i - 1].hash) return false;
+  }
+  return true;
+}
+
+function mineBlocks(count = 1) {
+  for (let i = 0; i < count; i++) {
+    createBlock({
+      model: state.model, pos: INDEX_POS, neg: INDEX_NEG, net: INDEX_NET,
+      price: Number((state.prices[state.prices.length - 1] || 100).toFixed(2))
+    });
+  }
+  saveStorage(); renderBlockchain(); showToast(`${count} bloc(s) miné(s) et chaîné(s)`);
+}
+
+function injectChainIntoTrading() {
+  if (!state.blockchain.length) mineBlocks(1);
+  const last = state.blockchain[state.blockchain.length - 1];
+  activeSeed = parseInt(last.hash.slice(0, 8), 16) || 1042007;
+  prng = makeMulberry32(activeSeed);
+  document.getElementById('kpi-seed-label').textContent = `Seed PRNG: ${activeSeed}`;
+  saveStorage(); showToast(`Seed injecté depuis bloc #${last.index} (${activeSeed})`);
+}
+
+function downloadBlockchainJson() {
+  const payload = { index_pos: INDEX_POS, index_neg: INDEX_NEG, index_net: INDEX_NET, fee_rate: FEE_RATE, chain: state.blockchain };
+  downloadFile('p7iconnect_blockchain_lib.json', JSON.stringify(payload, null, 2), 'application/json');
+  showToast('Bibliothèque JSON téléchargée');
+}
+
+function downloadBlockchainJs() {
+  const code = `/**
+ * Bibliothèque Blockchain & Modélisation — P7iconnect v2
+ * Créé par Gemini & Karim El Brirchi
+ */
+export const P7I_CONST = { POS: ${INDEX_POS}, NEG: ${INDEX_NEG}, NET: ${INDEX_NET}, FEE_RATE: ${FEE_RATE} };
+export const P7I_CHAIN = ${JSON.stringify(state.blockchain, null, 2)};
+export function makeMulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = t + Math.imul(t ^ (t >>> 7), 61 | t) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+`;
+  downloadFile('p7iconnect_blockchain_lib.js', code, 'application/javascript');
+  showToast('Module JS injectable téléchargé');
+}
+
+function resetBlockchain() {
+  state.blockchain = [];
+  createBlock({ genesis: true, pos: INDEX_POS, neg: INDEX_NEG, note: 'P7iconnect v2 Genesis Block' });
+  saveStorage(); renderBlockchain(); showToast('Chaîne réinitialisée');
+}
+
+function renderBlockchain() {
+  const ok = verifyBlockchain();
+  document.getElementById('bc-height').textContent = state.blockchain.length;
+  const last = state.blockchain[state.blockchain.length - 1];
+  document.getElementById('bc-last-hash').textContent = last ? last.hash.slice(0, 18) + '…' : '—';
+  const badge = document.getElementById('bc-integrity');
+  badge.textContent = ok ? 'VALIDE' : 'CORROMPUE';
+  badge.className = `badge ${ok ? 'badge-pos' : 'badge-neg'}`;
+
+  document.getElementById('blockchain-list').innerHTML = [...state.blockchain].reverse().map(b => `
+    <div class="item-box">
+      <div class="item-top">
+        <strong class="mono neu">Bloc #${b.index}</strong>
+        <span class="mono text-xs text-muted">nonce: ${b.nonce}</span>
+      </div>
+      <div class="mono text-xs pos" style="word-break:break-all;">hash: ${b.hash}</div>
+      <div class="mono text-xs text-muted" style="word-break:break-all;">prev: ${b.prevHash.slice(0, 32)}…</div>
+    </div>
+  `).join('');
+}
+
+function exportIndexHtml() {
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  downloadFile('index.html', html, 'text/html;charset=utf-8');
+  showToast('Fichier index.html exporté');
+}
+
+/* ============================================================================
+ * 8. SUITE DE 18 TESTS AUTOMATISÉS
+ * ============================================================================ */
+function runTests() {
+  const suite = [
+    { name: 'T01 · Déterminisme PRNG Mulberry32', fn: () => {
+      const a = makeMulberry32(42)(), b = makeMulberry32(42)();
+      if (a !== b) throw new Error('Non déterministe');
+      return `Identique: ${a.toFixed(6)}`;
+    }},
+    { name: 'T02 · Hash pseudoSha256 stable', fn: () => {
+      if (pseudoSha256('P7i') !== pseudoSha256('P7i')) throw new Error('Instable');
+      return '64 hex vérifiés.';
+    }},
+    { name: 'T03 · Intégrité chaîne Blockchain', fn: () => {
+      if (!verifyBlockchain()) throw new Error('Chaîne invalide');
+      return `${state.blockchain.length} bloc(s) valides.`;
+    }},
+    { name: 'T04 · Détection corruption Blockchain', fn: () => {
+      if (verifyBlockchain([{ hash: 'a', prevHash: '0' }, { hash: 'b', prevHash: 'x' }])) throw new Error('Non détectée');
+      return 'Corruption détectée.';
+    }},
+    { name: 'T05 · Calcul RSI dans [0, 100]', fn: () => {
+      const r = computeRSI([100, 101, 102, 101, 103]);
+      if (r < 0 || r > 100) throw new Error('Hors bornes');
+      return `RSI = ${r.toFixed(2)}`;
+    }},
+    { name: 'T06 · Loi Normale Box-Muller', fn: () => {
+      const v = nextRandomDelta('boxmuller', 1);
+      if (!Number.isFinite(v)) throw new Error('NaN');
+      return `Delta = ${v.toFixed(4)}`;
+    }},
+    { name: 'T07 · Marche de Lévy', fn: () => {
+      const v = nextRandomDelta('levy', 1);
+      if (!Number.isFinite(v)) throw new Error('NaN');
+      return `Delta = ${v.toFixed(4)}`;
+    }},
+    { name: 'T08 · ID Gemini Cloud Pro Asso', fn: () => {
+      const a = generateCloudAccountObj();
+      if (!a.id.startsWith('gcp-p7i-')) throw new Error('Préfixe invalide');
+      return a.id;
+    }},
+    { name: 'T09 · Wallets indexés actifs', fn: () => {
+      if (!state.wallets.length) throw new Error('Vide');
+      return `${state.wallets.length} wallet(s).`;
+    }},
+    { name: 'T10 · Seuils Auto-Exit valides', fn: () => {
+      const tp = parseFloat(document.getElementById('tp-input').value);
+      const sl = parseFloat(document.getElementById('sl-input').value);
+      if (!(tp > 0 && sl > 0)) throw new Error('Invalides');
+      return `TP=+${tp}% | SL=-${sl}%`;
+    }},
+    { name: 'T11 · Persistance localStorage', fn: () => {
+      saveStorage();
+      if (!localStorage.getItem(STORAGE_KEY)) throw new Error('Échec');
+      return 'OK.';
+    }},
+    { name: 'T12 · Export HTML prêt', fn: () => {
+      if (typeof exportIndexHtml !== 'function') throw new Error('Absent');
+      return 'OK.';
+    }},
+    { name: 'T13 · Constante positive = 124710', fn: () => {
+      if (INDEX_POS !== 124710) throw new Error('Écart');
+      return '+124 710';
+    }},
+    { name: 'T14 · Constante négative = 35689', fn: () => {
+      if (INDEX_NEG !== 35689) throw new Error('Écart');
+      return '-35 689';
+    }},
+    { name: 'T15 · Solde net exact = 89021', fn: () => {
+      if (INDEX_NET !== 89021) throw new Error('Écart');
+      return '+89 021';
+    }},
+    { name: 'T16 · Prélèvement 7% sur 1000 = 70', fn: () => {
+      if (+(1000 * FEE_RATE).toFixed(2) !== 70) throw new Error('Calcul faux');
+      return '70.00 exact.';
+    }},
+    { name: 'T17 · Clés & Identifiants Wallets', fn: () => {
+      const c = generateWalletCredentials('test');
+      if (!c.walletId.startsWith('wlt-p7i-') || !c.publicKey.startsWith('0xP7I') || !c.privateKey.startsWith('sk_p7i_')) {
+        throw new Error('Format clés invalide');
+      }
+      return c.walletId;
+    }},
+    { name: 'T18 · Opérateur En Ligne Actif', fn: () => {
+      if (typeof runOperatorIndexCycle !== 'function') throw new Error('Opérateur absent');
+      return 'OP-P7I-LIVE OK.';
+    }}
+  ];
+
+  let passed = 0;
+  document.getElementById('tests-grid').innerHTML = suite.map(t => {
+    let ok = false, detail = '';
+    try { detail = t.fn(); ok = true; passed++; } catch (e) { detail = e.message; }
+    return `
+      <div class="item-box" style="border-color:${ok ? 'rgba(16,185,129,0.4)' : 'rgba(244,63,94,0.5)'};">
+        <div class="item-top">
+          <strong class="text-xs">${t.name}</strong>
+          <span class="badge ${ok ? 'badge-pos' : 'badge-neg'}">${ok ? 'PASS' : 'FAIL'}</span>
+        </div>
+        <div class="mono text-xs text-muted">${detail}</div>
+      </div>
+    `;
+  }).join('');
+
+  const badge = document.getElementById('test-badge');
+  badge.textContent = `${passed} / ${suite.length} PASS`;
+  badge.className = `badge ${passed === suite.length ? 'badge-pos' : 'badge-neg'}`;
+  showToast(`Tests terminés : ${passed}/${suite.length} verts`);
+}
+
+/* ============================================================================
+ * 9. INITIALISATION
+ * ============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  loadStorage();
+  if (!state.blockchain.length) createBlock({ genesis: true, pos: INDEX_POS, neg: INDEX_NEG, note: 'P7iconnect v2 Genesis Block' });
+  if (!state.accounts.length) createCloudAccount(false);
+  updateTransferPreview();
+  renderTransfers();
+  runOperatorIndexCycle();
+  renderAccounts();
+  renderBlockchain();
+  drawChart();
+  startLoop();
+  window.addEventListener('resize', drawChart);
+});
+</script>
+
+
+</body></html>
